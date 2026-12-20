@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BasketIQ — Market Basket Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.4 9.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><span>BasketIQ</span></div>
+      <nav aria-label="Primary navigation">
+        <a class="nav-item active" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Overview</a>
+        <a class="nav-item" href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="9" r="2.2"/><circle cx="9" cy="18" r="2.2"/><path d="M7.8 7.2 16 8.4M7 8l1.4 8M17 11l-6.2 5.8"/></svg>FP-Growth model</a>
+        <a class="nav-item" href="#segments"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Basket segments</a>
+        <a class="nav-item" href="#compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13l-3-3M19 16H6l3 3"/></svg>Compare algorithms</a>
+        <a class="nav-item" href="#patterns"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Pattern explorer</a>
+        <a class="nav-item" href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Data manager</a>
+      </nav>
+      <p class="sidebar-note">FP-Growth finds patterns in baskets. It does not predict individual customers.</p>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="hero-text">
+          <p class="hero-kicker">Market basket analyzer</p>
+          <h1>Which products should we bundle, place together, or promote?</h1>
+          <p class="subtitle">Explore the included grocery dataset or the Central Convenience Store sample, then turn the strongest product pairings into bundle, shelf, and promotion decisions.</p>
+        </div>
+        <div class="run-state"><span id="runDot" class="status-dot"></span><span id="runState">Kaggle data loaded</span></div>
+      </header>
+
+      <section class="control-bar" aria-label="Data filters">
+        <label class="field">Shopping month <select id="monthFilter"><option value="All">All months</option></select></label>
+        <button class="button ghost" id="resetFilters">Reset filters</button>
+      </section>
+
+      <section id="overview" class="section">
+        <div class="section-heading"><div><h2>Basket activity</h2></div><span id="scopeText" class="scope-label">All months</span></div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><p>Baskets</p><strong id="kpiTransactions">—</strong><span>distinct baskets in the selected month</span></article>
+          <article class="kpi-card"><p>Average basket size</p><strong id="kpiBasketSize">—</strong><span>unique products per basket</span></article>
+          <article class="kpi-card accent"><p>Frequent itemsets</p><strong id="kpiItemsets">—</strong><span>combinations of 2+ products that meet minimum support</span></article>
+          <article class="kpi-card"><p>Best rule confidence</p><strong id="kpiConfidence">—</strong><span id="kpiConfidenceDetail">run the model</span></article>
+        </div>
+
+        <div class="chart-grid" aria-label="Visual analysis">
+          <article class="panel chart-panel">
+            <div class="panel-head"><h3>Most purchased products</h3><span class="chart-unit">baskets</span></div>
+            <div id="productsChart" class="bar-chart" role="img" aria-label="Bar chart of products purchased most often"></div>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-head"><h3>Top frequent combinations</h3><span class="chart-unit">support</span></div>
+            <div id="itemsetsChart" class="bar-chart empty-chart" role="img" aria-label="Bar chart of frequent itemsets"><p>Run FP-Growth to view combinations.</p></div>
+          </article>
+          <article class="panel chart-panel full-width">
+            <div class="panel-head"><h3>Highest-value association rules</h3><span class="legend"><i class="legend-confidence"></i>confidence<i class="legend-lift"></i>lift</span></div>
+            <div id="rulesChart" class="rule-chart empty-chart" role="img" aria-label="Comparison chart of rule confidence and lift"><p>Train the model to compare rules.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="model" class="section model-section">
+        <div class="section-heading"><div><h2>Fit FP-Growth to this basket data</h2><p class="section-copy">FP-Growth compresses transactions into an FP-tree and mines itemsets without generating candidate combinations. No outcome label is used.</p></div></div>
+        <div class="model-layout">
+          <article class="panel settings-panel">
+            <div class="panel-head"><div><h3>Training controls</h3><p>Choose the pattern threshold.</p></div></div>
+            <div class="setting-grid">
+              <label>Minimum support <output id="supportOutput">0.5%</output><input id="supportRange" type="range" min="0.2" max="5" step="0.1" value="0.5" /><span class="setting-help">A combination must appear in at least this share of baskets.</span></label>
+              <label>Minimum confidence <output id="confidenceOutput">10%</output><input id="confidenceRange" type="range" min="5" max="60" step="1" value="10" /><span class="setting-help">How reliably the consequent appears when the antecedent is present.</span></label>
+              <label>Maximum itemset length <select id="maxLength"><option value="2" selected>2 products</option><option value="3">3 products</option><option value="4">4 products</option></select><span class="setting-help">Keeps recommendations understandable and practical.</span></label>
+            </div>
+            <div class="train-row"><button id="trainButton" class="button primary"><span>✦</span> Run FP-Growth</button>
+            <p id="trainingSummary" class="training-summary">Ready to train on the filtered receipts.</p></div>
+          </article>
+          <article class="panel method-panel">
+            <h3>Pattern quality</h3>
+            <div id="methodCheck" class="check-content"><div class="check-icon">◎</div><p>Run the model to check support, confidence, and lift.</p></div>
+            <div class="limitation"><strong>Important limitation</strong><p>Association indicates co-purchase, not causation. Check margins, stock, and promotion history before acting.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="segments" class="section">
+        <div class="section-heading"><div><h2>Basket segments</h2><p class="section-copy">K-Means groups baskets into product-based segments. Inspect each segment's leading products and association rules.</p></div><div class="segment-actions"><label for="clusterCount">Clusters (K)</label><select id="clusterCount"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select><button id="clusterButton" class="button secondary">Run K-Means</button></div></div>
+        <div class="chart-grid segment-chart-grid">
+          <article class="panel chart-panel"><div class="panel-head"><h3>Baskets in each segment</h3><span class="chart-unit">basket count</span></div><div id="clusterSizeChart" class="bar-chart empty-chart" role="img" aria-label="Bar chart showing basket count in each K-Means segment"><p>Run K-Means to view segment sizes.</p></div></article>
+          <article class="panel chart-panel"><div class="panel-head"><h3>Within-segment squared error</h3><span class="chart-unit">lower is tighter</span></div><div id="clusterQuality" class="check-content"><div class="check-icon">◎</div><p>Run K-Means to calculate within-cluster sum of squares.</p></div></article>
+        </div>
+        <article class="panel table-panel"><div class="table-wrap"><table class="comparison-table"><thead><tr><th>Segment</th><th>Baskets</th><th>Share</th><th>Most common products</th><th>Top association rule</th><th>Support / confidence / lift</th></tr></thead><tbody id="clusterBody"><tr><td colspan="6" class="empty-cell">Run K-Means to compare product relationships across segments.</td></tr></tbody></table></div><p id="clusterNote" class="comparison-note">K-Means uses presence of the most common products as basket features for the selected month. Associations use the current support and confidence thresholds.</p></article>
+      </section>
+
+      <section id="compare" class="section">
+        <div class="section-heading"><div><h2>Apriori vs FP-Growth</h2><p class="section-copy">Run both methods on the same baskets and thresholds, then compare frequent itemsets, elapsed time, and agreement.</p></div><div class="segment-actions"><label for="compareScope">Basket group</label><select id="compareScope"><option value="all">All filtered baskets</option></select><button id="compareButton" class="button secondary">Compare algorithms</button></div></div>
+        <article class="panel table-panel"><div class="table-wrap"><table class="comparison-table"><thead><tr><th>Algorithm</th><th>Frequent itemsets</th><th>Elapsed time</th><th>Itemset agreement</th></tr></thead><tbody id="comparisonBody"><tr><td colspan="4" class="empty-cell">Run the comparison to benchmark both methods on this data.</td></tr></tbody></table></div><p id="comparisonNote" class="comparison-note">Both methods use the current month filter, minimum support, and maximum itemset length.</p></article>
+      </section>
+
+      <section id="patterns" class="section patterns-section">
+        <div class="section-heading"><div><h2>Rules ready for review</h2></div><span id="ruleCount" class="scope-label">Train the model to see rules</span></div>
+        <article class="panel table-panel">
+          <div class="table-wrap"><table><thead><tr><th>When customers buy</th><th>They also buy</th><th>Support</th><th>Confidence</th><th>Lift</th><th>Business interpretation</th></tr></thead><tbody id="rulesTable"><tr><td colspan="6" class="empty-cell">No patterns yet. Configure the thresholds and run FP-Growth.</td></tr></tbody></table></div>
+        </article>
+        <div id="insights" class="insights"><article class="insight-card muted"><p class="eyebrow">Actionable insight</p><h3>Model insights will appear here</h3><p>They will update whenever you change filters or retrain the model.</p></article></div>
+      </section>
+
+      <section id="data" class="section data-section">
+        <div class="section-heading"><div><h2>Load transaction data</h2><p class="section-copy">The dashboard starts with a public Kaggle dataset. It accepts CSV columns <code>transaction_id</code> and <code>item</code>, or the Kaggle fields <code>Member_number</code>, <code>Date</code>, and <code>itemDescription</code>.</p></div></div>
+        <div class="data-grid">
+          <article class="panel upload-panel">
+            <h3>Import another CSV</h3><p>Replace the Kaggle data with a point-of-sale export when needed.</p>
+            <label class="file-drop" for="fileInput"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14"/></svg><strong>Choose CSV file</strong><small>transaction_id,item,date — or Kaggle's Member_number,Date,itemDescription</small></label><input id="fileInput" type="file" accept=".csv,text/csv" hidden />
+            <p id="importMessage" class="import-message">Kaggle dataset loaded locally for offline analysis.</p>
+          </article>
+          <article class="panel dataset-panel">
+            <h3>Dataset documentation</h3>
+            <dl><div><dt>Source</dt><dd id="dataSource">Kaggle Groceries dataset</dd></div><div><dt>Records</dt><dd id="recordCount">— product rows</dd></div><div><dt>Unit of analysis</dt><dd id="rowDefinition">One product row; built-in baskets group products by member number + date.</dd></div><div><dt>Model features</dt><dd id="featureDescription">FP-Growth uses unique product names per basket. K-Means uses standardized basket size, spend when present, and recency when dates are present.</dd></div><div><dt>Preparation</dt><dd id="prepDescription">Trim item text, discard blank transaction/item rows, deduplicate repeated product rows, and encode product presence for rule mining. K-Means numeric basket features are standardized before fitting. No outcome label is used.</dd></div></dl>
+            <div class="dataset-actions"><button id="loadDemo" class="button secondary">Load Kaggle demo dataset</button><button id="loadCentralSample" class="button secondary">Load Central Convenience Store sample (synthetic)</button></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="kaggle-groceries-data.js"></script>
+  <script src="central-convenience-store-data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var links = document.querySelectorAll('.nav-item');
+      if (!('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id); });
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+    })();
+  </script>
+</body>
+</html>
