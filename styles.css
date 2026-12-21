@@ -147,6 +147,10 @@ td:first-child, td:nth-child(2) { font-weight:700; color:var(--ink); }
 .segment-actions select { min-width:0; }
 .segment-chart-grid { margin:0 0 16px; }
 .segment-chart-grid .check-content { min-height:236px; }
+.cluster-evaluation { margin-bottom:16px; }
+.cluster-evaluation .panel-head { padding:18px 22px 8px; }
+.cluster-evaluation > .bar-chart { padding:12px 22px 18px; }
+.cluster-evaluation .comparison-table, .cluster-evaluation table { min-width:520px; }
 
 /* insights */
 .insights { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:16px; }
